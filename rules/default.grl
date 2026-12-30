@@ -1,0 +1,69 @@
+// Default risk rules.
+//
+// The points are estimates, not measurements. Calibrate them on your own traffic
+// before blocking anyone.
+
+rule "Automated browser" {
+    when client.webdriver == true
+    then AddRisk("webdriver", 70);
+}
+
+rule "Headless browser" {
+    when check.headless == true
+    then AddRisk("headless_browser", 70);
+}
+
+rule "User agent differs between script and header" {
+    when check.user_agent_mismatch == true
+    then AddRisk("user_agent_mismatch", 40);
+}
+
+rule "Many accounts on one device" {
+    when context.accounts_on_device >= 5
+    then AddRisk("many_accounts", 40);
+}
+
+rule "Platform does not fit the operating system" {
+    when check.platform_mismatch == true
+    then AddRisk("platform_mismatch", 30);
+}
+
+rule "Not a known browser" {
+    when server.browser == "other"
+    then AddRisk("unknown_browser", 30);
+}
+
+rule "No signals from the client" {
+    when check.client_signals_missing == true
+    then AddRisk("client_signals_missing", 30);
+}
+
+rule "Mobile device without a touch screen" {
+    when check.mobile_without_touch == true
+    then AddRisk("mobile_without_touch", 25);
+}
+
+rule "Graphics rendered in software" {
+    when check.software_renderer == true
+    then AddRisk("software_renderer", 20);
+}
+
+rule "Clock does not fit the IP address" {
+    when check.timezone_ip_mismatch == true
+    then AddRisk("timezone_ip_mismatch", 20);
+}
+
+rule "Time zone does not exist" {
+    when check.timezone_unknown == true
+    then AddRisk("timezone_unknown", 15);
+}
+
+rule "Malformed signals" {
+    when check.issue_count > 0
+    then AddRisk("malformed_signals", 15);
+}
+
+rule "No language header" {
+    when check.accept_language_missing == true
+    then AddRisk("accept_language_missing", 15);
+}
